@@ -6,4 +6,9 @@ internal sealed interface CourseScreenAction : MviAction {
     data object ClickButtonToBack : CourseScreenAction
     data class ClickOnQuiz(val quizId: Int) : CourseScreenAction
     data class ClickOnTheory(val theoryId: Int) : CourseScreenAction
+
+    data class ToggleItemCompleted(
+        val itemId: Int,
+        val completed: Boolean,
+    ) : CourseScreenAction
 }

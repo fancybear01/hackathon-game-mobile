@@ -41,6 +41,7 @@ kotlin {
 
             implementation(libs.voyager.koin)
             implementation(libs.voyager.screenModel)
+            implementation(projects.core.network)
         }
     }
 }

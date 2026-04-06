@@ -15,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import com.coding.components.quiz.domain.model.Item
 import com.coding.components.quiz.domain.model.Section
 import com.coding.course_screen_impl.course_screen.compose.components.SectionGroup
 import com.coding.course_screen_impl.course_screen.compose.components.TopBar
@@ -24,7 +25,8 @@ fun CourseScreenContent(
     sections: List<Section>,
     onClickBack: () -> Unit,
     onNavigateToQuiz: (Int) -> Unit,
-    onNavigateToTheory: (Int) -> Unit
+    onNavigateToTheory: (Int) -> Unit,
+    onToggleCompleted: (Item, Boolean) -> Unit,
 ) {
     MaterialTheme {
         Scaffold(
@@ -50,6 +52,9 @@ fun CourseScreenContent(
                     SectionGroup(
                         section = section,
                         onItemClick = { item ->
+                            // отмечаем на бэке (и локально обновим state после успеха)
+                            onToggleCompleted(item, !item.isCompleted)
+
                             if (item.isTest) {
                                 onNavigateToQuiz(item.itemID)
                             } else {

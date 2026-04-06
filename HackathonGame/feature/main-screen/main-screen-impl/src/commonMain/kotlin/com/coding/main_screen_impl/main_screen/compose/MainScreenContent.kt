@@ -2,6 +2,7 @@ package com.coding.main_screen_impl.main_screen.compose
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -12,6 +13,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import com.coding.main_screen_impl.data.dto.PrizeDto
 import com.coding.main_screen_impl.main_screen.compose.components.ActionButtons
 import com.coding.main_screen_impl.main_screen.compose.components.AppDimens
 import com.coding.main_screen_impl.main_screen.compose.components.DrawerMenu
@@ -26,10 +28,13 @@ import com.coding.main_screen_impl.main_screen.compose.components.PrizeItem
 fun MainScreenContent(
     petName: String,
     status: String,
-    progress: Float = 0.6f, // прогресс (например 60%), будет приходить из БД
+    progress: Float = 0.6f,
+    dailyTasks: List<Pair<String, Boolean>> = emptyList(),
+    dailyPrizes: List<PrizeDto> = emptyList(),
     onCourseClick: () -> Unit = {},
     onPrizesClick: () -> Unit = {},
-    onRewardsClick: () -> Unit = {}
+    onRewardsClick: () -> Unit = {},
+    onDailyTaskComplete: (Int) -> Unit = {},
 ) {
     var menuVisible by remember { mutableStateOf(false) }
     val sheetState = rememberModalBottomSheetState()
@@ -39,16 +44,6 @@ fun MainScreenContent(
     // Вызываем onPrizesClick, чтобы показать sheet
     if (showPrizesSheet) {
         onPrizesClick()
-    }
-
-    // Моки ежедневных заданий
-    val dailyTasks = remember {
-        listOf(
-            "Зайти в приложение" to true,
-            "Пройти 1 викторину" to false,
-            "Прочитать 1 статью теории" to false,
-            "Поделиться приложением" to false
-        )
     }
 
     Column(
@@ -120,15 +115,26 @@ fun MainScreenContent(
                     ) {
                         Text("Ежедневные призы", style = MaterialTheme.typography.titleMedium)
                         Spacer(Modifier.height(12.dp))
-                        PrizeItem("Кэшбэк", "Кэшбэк 5% на все покупки")
-                        PrizeItem("Промокод", "Промокод на скидку 10%")
-                        PrizeItem("Кепка", "Брендированная кепка с логотипом")
+
+                        val prizesToRender = if (dailyPrizes.isNotEmpty()) {
+                            dailyPrizes
+                        } else {
+                            listOf(
+                                PrizeDto(description = "Кэшбэк 5% на все покупки", title = "Кэшбэк", type = "mock"),
+                                PrizeDto(description = "Промокод на скидку 10%", title = "Промокод", type = "mock"),
+                                PrizeDto(description = "Брендированная кепка с логотипом", title = "Кепка", type = "mock"),
+                            )
+                        }
+
+                        prizesToRender.forEach { prize ->
+                            PrizeItem(prize.title, prize.description)
+                        }
                     }
                 }
             }
         }
 
-        // Modal Bottom Sheet: Ежедневные задания (моки)
+        // Modal Bottom Sheet: Ежедневные задания (из state)
         if (showDailyTasksSheet) {
             ModalBottomSheet(
                 onDismissRequest = { showDailyTasksSheet = false },
@@ -156,13 +162,21 @@ fun MainScreenContent(
                         Text("Ежедневные задания", style = MaterialTheme.typography.titleMedium, color = Color.White)
                         Spacer(Modifier.height(12.dp))
 
-                        dailyTasks.forEach { (title, done) ->
+                        val tasksToRender = if (dailyTasks.isNotEmpty()) dailyTasks else listOf(
+                            "Зайти в приложение" to true,
+                            "Пройти 1 викторину" to false,
+                            "Прочитать 1 статью теории" to false,
+                            "Поделиться приложением" to false
+                        )
+
+                        tasksToRender.forEachIndexed { index, (title, done) ->
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .padding(vertical = 6.dp)
                                     .clip(RoundedCornerShape(12.dp))
                                     .background(if (done) Color(0xFF6088E4) else Color(0xFFBDCEFA))
+                                    .clickable(enabled = !done) { onDailyTaskComplete(index) }
                                     .padding(horizontal = 12.dp, vertical = 10.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {

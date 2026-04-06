@@ -47,12 +47,17 @@ internal class MainScreen : MviView<MainScreenAction, MainScreenEvent, MainScree
             petName = petName,
             status = status,
             progress = progress,
+            dailyTasks = state.dailyTasks,
+            dailyPrizes = state.dailyPrizes,
             onCourseClick = {
                 pushAction(MainScreenAction.ClickButtonOnCourse)
             },
             onPrizesClick = {},
             onRewardsClick = {
                 pushAction(MainScreenAction.ClickMenuRewards)
+            },
+            onDailyTaskComplete = { index ->
+                pushAction(MainScreenAction.CompleteDailyTask(index))
             }
         )
     }

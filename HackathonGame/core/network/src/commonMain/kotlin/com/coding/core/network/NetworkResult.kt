@@ -8,11 +8,13 @@ import io.ktor.client.request.request
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.HttpStatusCode
 
+private fun HttpStatusCode.isSuccess(): Boolean = value in 200..299
+
 suspend inline fun <reified T> HttpClient.fetch(
     block: HttpRequestBuilder.() -> Unit
 ): Result<T> = try {
     val response = request(block)
-    if (response.status == HttpStatusCode.OK)
+    if (response.status.isSuccess())
         Result.success(response.body())
     else
         Result.failure(Throwable("${response.status}: ${response.bodyAsText()}"))
@@ -24,7 +26,7 @@ suspend inline fun <reified T> HttpClient.fetchForGet(
     url: String,
 ): Result<T> = try {
     val response = get(url)
-    if (response.status == HttpStatusCode.OK)
+    if (response.status.isSuccess())
         Result.success(response.body())
     else
         Result.failure(Throwable("${response.status}: ${response.bodyAsText()}"))

@@ -8,6 +8,12 @@ import org.koin.dsl.module
 
 val courseScreenModule
     get() = module {
-        provideMviModel<CourseScreen> { tag, _ -> CourseScreenModel(tag, getSections = get()) }
+        provideMviModel<CourseScreen> { tag, _ ->
+            CourseScreenModel(
+                tag = tag,
+                getSections = get(),
+                toggleItemCompleted = get(),
+            )
+        }
         single<CourseScreenApi> { CourseScreenImpl() }
     }

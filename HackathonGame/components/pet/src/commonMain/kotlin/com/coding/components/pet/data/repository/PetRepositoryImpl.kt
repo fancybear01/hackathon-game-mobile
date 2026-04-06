@@ -2,6 +2,7 @@ package com.coding.components.pet.data.repository
 
 import com.coding.components.pet.data.api.PetApi
 import com.coding.components.pet.data.dto.PetDto
+import com.coding.components.pet.data.dto.SendXpDto
 import com.coding.components.pet.data.dto.SetNameDto
 import com.coding.components.pet.data.mapper.toDomain
 import com.coding.components.pet.domain.model.Pet
@@ -13,7 +14,7 @@ internal class PetRepositoryImpl(
 
     override suspend fun getPet(): Result<Pet> = petApi
         .getPet()
-        .map ( PetDto::toDomain )
+        .map(PetDto::toDomain)
 
     override suspend fun setPetName(name: String, userID: Int) {
         val request = SetNameDto(
@@ -21,5 +22,13 @@ internal class PetRepositoryImpl(
             userID = userID
         )
         petApi.setPetName(request = request)
+    }
+
+    override suspend fun sendXp(exp: Int, userID: Int) {
+        val request = SendXpDto(
+            exp = exp,
+            userID = userID,
+        )
+        petApi.sendXp(request = request)
     }
 }

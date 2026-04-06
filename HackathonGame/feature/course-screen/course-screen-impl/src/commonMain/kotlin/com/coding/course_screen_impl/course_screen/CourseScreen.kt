@@ -47,6 +47,9 @@ internal class CourseScreen : MviView<CourseScreenAction, CourseScreenEvent, Cou
             },
             onNavigateToTheory = { theoryId ->
                 pushAction(CourseScreenAction.ClickOnTheory(theoryId))
+            },
+            onToggleCompleted = { item, completed ->
+                pushAction(CourseScreenAction.ToggleItemCompleted(itemId = item.itemID, completed = completed))
             }
         )
     }

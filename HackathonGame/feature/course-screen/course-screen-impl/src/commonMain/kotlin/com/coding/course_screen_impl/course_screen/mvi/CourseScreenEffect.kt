@@ -5,4 +5,9 @@ import com.coding.mvi_general.MviEffect
 
 internal sealed interface CourseScreenEffect : MviEffect {
     data class GetSections(val sections: List<Section>) : CourseScreenEffect
+
+    data class UpdateItemCompleted(
+        val itemId: Int,
+        val completed: Boolean,
+    ) : CourseScreenEffect
 }
